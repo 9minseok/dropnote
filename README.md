@@ -24,7 +24,9 @@ MVP 기술 구성은 Next.js, Supabase PostgreSQL과 Supabase Auth입니다. 배
    insert into public.admin_users (user_id) values ('운영자-UUID');
    ```
 
-4. `.env.example`을 `.env.local`로 복사하고 Supabase 프로젝트 URL과 공개 가능 키를 입력합니다. 서비스 역할 키는 사용하지 않습니다.
+4. `.env.example`을 `.env.local`로 복사하고 Supabase 프로젝트 URL과 공개 가능 키, 네이버 Maps Client ID를 입력합니다. 서비스 역할 키와 네이버 Client Secret은 입력하지 않습니다.
 5. `npm run dev`를 실행하고 `http://localhost:3000`에서 공개 화면, `/admin/login`에서 운영자 로그인을 확인합니다.
 
 운영 환경에서는 백업, 계정 복구, 호스팅 및 이용 요금을 별도로 결정해야 합니다.
+
+지도에는 네이버 클라우드 Maps의 Dynamic Map과 Geocoding을 사용합니다. Maps 애플리케이션의 웹 서비스 URL에 개발 및 운영 도메인을 등록하세요. 지도는 현재 검색 결과에서 최대 50개 고유 주소를 변환하므로 사용량을 확인하고 Maps 콘솔에서 이용 한도를 설정하세요. 변환할 수 없는 주소는 지도에 표시되지 않으며 목록에는 남습니다.
