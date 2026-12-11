@@ -38,6 +38,7 @@ body:has(.explore)>header>a:last-child { color: #6b7684; font-size: 13px; }
 .explore-filters { padding: 14px 20px 12px; border-color: #f2f4f6; }
 .search-row { gap: 8px; }
 .search-field { background: #f2f4f6; border-radius: 12px; color: #8b95a1; padding: 0 16px; }
+.search-icon { display: block; flex: none; width: 18px; height: 18px; }
 .search-field:focus-within { box-shadow: 0 0 0 2px #bdd7ff; }
 .search-field input { padding: 14px 0; font-size: 15px; color: #191f28; }
 .search-field input:focus-visible { outline: none; }
@@ -47,6 +48,8 @@ body:has(.explore)>header>a:last-child { color: #6b7684; font-size: 13px; }
 .filter-row { gap: 8px; margin-top: 10px; }
 .filter-row select, .filter-date { border: 0; border-radius: 9px; background: #f2f4f6; padding: 9px 12px; color: #4e5968; font-size: 13px; font-weight: 600; }
 .filter-row select { appearance: none; min-width: 126px; padding: 9px 34px 9px 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.filter-row select:focus-visible { outline-offset: -3px; }
+.filter-row select[data-pointer-focus]:focus-visible { outline: none; }
 .filter-date input { background: transparent; color: #4e5968; font-size: 13px; }
 .filter-reset { color: #6b7684; font-size: 13px; }
 .explore-content { height: calc(100vh - 173px); grid-template-columns: 350px minmax(0,1fr); }
