@@ -70,8 +70,8 @@ export default function EventMap({ events, clientId, onSelect, selectedId }: { e
 
   if (!clientId) return <p className="notice">지도 설정이 필요합니다.</p>;
   return <div className="explore-map">
-    <Script src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}&submodules=geocoder`} onReady={() => setReady(true)} onError={() => setMessage('??? ???? ?????. ?? ? ?? ??? ???.')} />
-    <div ref={element} className="event-map" aria-label="?? ?? ??" />
+    <Script src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}&submodules=geocoder`} onReady={() => setReady(true)} onError={() => setMessage('지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')} />
+    <div ref={element} className="event-map" aria-label="일정 위치 지도" />
     <p className="map-message" role="status">{message}</p>
   </div>;
 }
