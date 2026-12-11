@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import Script from 'next/script';
 import { useEffect, useRef, useState } from 'react';
 
-type MapEvent = { id: number; title: string; brand_name: string; address: string; status: string };
+import type { Event } from '@/lib/data';
+type MapEvent = Event;
 type Marker = { setMap(map: null): void };
 type MapsApi = {
   LatLng: new (lat: number, lng: number) => unknown;
@@ -15,11 +15,12 @@ type MapsApi = {
 };
 declare global { interface Window { naver?: { maps: MapsApi } } }
 
-export default function EventMap({ events, clientId }: { events: MapEvent[]; clientId?: string }) {
+export default function EventMap({ events, clientId, onSelect, selectedId }: { events: MapEvent[]; clientId?: string; onSelect: (event: MapEvent) => void; selectedId: number | null }) {
   const element = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<{ setCenter(point: unknown): void } | null>(null);
+  const points = useRef(new Map<number, unknown>());
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('지도를 불러오는 중입니다.');
-  const [selected, setSelected] = useState<MapEvent[]>([]);
 
   useEffect(() => {
     if (!ready || !element.current) return;
@@ -27,13 +28,14 @@ export default function EventMap({ events, clientId }: { events: MapEvent[]; cli
     if (!maps?.Service) { setMessage('지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
     let cancelled = false;
     const markers: Marker[] = [];
-    const map = new maps.Map(element.current, { center: new maps.LatLng(37.5665, 126.978), zoom: 10 });
+    const map = new maps.Map(element.current, { center: new maps.LatLng(37.5665, 126.978), zoom: 12 });
+    mapRef.current = map;
+    points.current.clear();
     const groups = new Map<string, MapEvent[]>();
     events.forEach(event => groups.set(event.address, [...(groups.get(event.address) || []), event]));
     const addresses = [...groups.entries()].slice(0, 50);
     let found = 0;
     let failed = 0;
-    setSelected([]);
     setMessage(addresses.length ? '행사 위치를 불러오는 중입니다.' : '표시할 일정이 없습니다.');
 
     const load = async () => {
@@ -48,23 +50,28 @@ export default function EventMap({ events, clientId }: { events: MapEvent[]; cli
         if (cancelled) return;
         if (!result || !Number.isFinite(Number(result.x)) || !Number.isFinite(Number(result.y))) { failed++; continue; }
         const point = new maps.LatLng(Number(result.y), Number(result.x));
+        matches.forEach(event => points.current.set(event.id, point));
         const marker = new maps.Marker({ position: point, map, title: matches.map(event => event.title).join(', ') });
-        maps.Event.addListener(marker, 'click', () => setSelected(matches));
+        maps.Event.addListener(marker, 'click', () => onSelect(matches[0]));
         markers.push(marker);
         if (found++ === 0) map.setCenter(point);
       }
       if (!cancelled) setMessage(`${found}곳을 지도에 표시했습니다.${failed ? ` ${failed}곳은 주소를 확인할 수 없습니다.` : ''}${groups.size > 50 ? ' 처음 50개 주소만 표시합니다.' : ''}`);
     };
     void load();
-    return () => { cancelled = true; markers.forEach(marker => { maps.Event.clearInstanceListeners(marker); marker.setMap(null); }); };
-  }, [ready, events]);
+    return () => { cancelled = true; mapRef.current = null; points.current.clear(); markers.forEach(marker => { maps.Event.clearInstanceListeners(marker); marker.setMap(null); }); };
+  }, [ready, events, onSelect]);
+
+  useEffect(() => {
+    if (selectedId === null) return;
+    const point = points.current.get(selectedId);
+    if (point) mapRef.current?.setCenter(point);
+  }, [selectedId]);
 
   if (!clientId) return <p className="notice">지도 설정이 필요합니다.</p>;
-  return <section className="map-section" aria-labelledby="map-title">
-    <div className="sectionhead"><div><p className="eyebrow">MAP</p><h2 id="map-title">지도에서 찾아보기</h2></div></div>
-    <Script src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}&submodules=geocoder`} onReady={() => setReady(true)} onError={() => setMessage('지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')} />
-    <div ref={element} className="event-map" aria-label="일정 위치 지도" />
+  return <div className="explore-map">
+    <Script src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}&submodules=geocoder`} onReady={() => setReady(true)} onError={() => setMessage('??? ???? ?????. ?? ? ?? ??? ???.')} />
+    <div ref={element} className="event-map" aria-label="?? ?? ??" />
     <p className="map-message" role="status">{message}</p>
-    {selected.length > 0 && <div className="map-selected">{selected.map(event => <p key={event.id}><strong>{event.status === 'cancelled' ? '[취소] ' : ''}{event.brand_name} · {event.title}</strong> <Link href={`/events/${event.id}`}>일정 자세히 보기 →</Link></p>)}</div>}
-  </section>;
+  </div>;
 }
