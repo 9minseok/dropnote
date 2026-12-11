@@ -8,4 +8,23 @@
 - [AI 역할과 작업 순서](docs/WORK.md)
 - [AI 공통 작업 규칙](AGENTS.md)
 
-현재 단계는 기획 단계이며 기술 스택과 배포 환경은 확정되지 않았습니다. 카카오톡 알림, 사용자 간 거래·매칭 및 자동 수집은 후속 검토 대상입니다.
+MVP 기술 구성은 Next.js, Supabase PostgreSQL과 Supabase Auth입니다. 배포 환경은 아직 확정되지 않았습니다. 카카오톡 알림, 사용자 간 거래·매칭 및 자동 수집은 후속 검토 대상입니다.
+
+## 현재 상태
+
+[기술 설계](docs/TECH.md)와 MVP 코드를 준비했습니다. Supabase 연결과 실제 환경 검증이 필요합니다.
+
+## 로컬 실행
+
+1. `npm install`로 패키지를 설치합니다.
+2. 새 Supabase 프로젝트의 SQL 편집기에서 [스키마](supabase/schema.sql)를 실행합니다. 기존 데이터베이스에 적용하기 전에는 변경 내용을 검토하세요.
+3. Supabase Auth에서 공개 회원가입을 끄고 운영자 계정을 생성합니다. 사용자 UUID를 확인한 뒤 SQL 편집기에서 아래 UUID를 실제 값으로 바꿔 실행합니다.
+
+   ```sql
+   insert into public.admin_users (user_id) values ('운영자-UUID');
+   ```
+
+4. `.env.example`을 `.env.local`로 복사하고 Supabase 프로젝트 URL과 공개 가능 키를 입력합니다. 서비스 역할 키는 사용하지 않습니다.
+5. `npm run dev`를 실행하고 `http://localhost:3000`에서 공개 화면, `/admin/login`에서 운영자 로그인을 확인합니다.
+
+운영 환경에서는 백업, 계정 복구, 호스팅 및 이용 요금을 별도로 결정해야 합니다.
