@@ -11,7 +11,7 @@ type MapsApi = {
   Map: new (element: HTMLElement, options: object) => { setCenter(point: unknown): void };
   Marker: new (options: object) => Marker;
   Event: { addListener(marker: Marker, name: string, callback: () => void): void; clearInstanceListeners(marker: Marker): void };
-  Service: { geocode(query: { query: string }, callback: (status: string, result: { v2?: { addresses?: { x: string; y: string }[] } }) => void): void };
+  Service: { Status: { OK: number }; geocode(query: { query: string }, callback: (status: number, result: { v2?: { addresses?: { x: string; y: string }[] } }) => void): void };
 };
 declare global { interface Window { naver?: { maps: MapsApi } } }
 
@@ -44,7 +44,7 @@ export default function EventMap({ events, clientId, onSelect, selectedId }: { e
           const timer = window.setTimeout(() => resolve(null), 8000);
           maps.Service.geocode({ query: address }, (status, response) => {
             window.clearTimeout(timer);
-            resolve(status === 'OK' ? response?.v2?.addresses?.[0] || null : null);
+            resolve(status === maps.Service.Status.OK ? response?.v2?.addresses?.[0] || null : null);
           });
         });
         if (cancelled) return;
